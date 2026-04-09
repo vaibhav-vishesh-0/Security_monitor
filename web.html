@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ESP32 Dashboard</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #0f172a;
+      color: white;
+    }
+
+    .card {
+      background: #1e293b;
+      margin: 15px;
+      padding: 20px;
+      border-radius: 15px;
+      font-size: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>📡 ESP32 LIVE DASHBOARD</h1>
+
+<div class="card">🌡 Temp: <span id="temp">--</span> °C</div>
+<div class="card">💧 Humidity: <span id="hum">--</span> %</div>
+<div class="card">📏 Distance: <span id="dist">--</span> cm</div>
+<div class="card">❤️ Heart: <span id="heart">--</span> BPM</div>
+
+<script>
+const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+
+client.on('connect', () => {
+    console.log("MQTT Connected");
+
+    client.subscribe('esp32/vai999/temp');
+    client.subscribe('esp32/vai999/humidity');
+    client.subscribe('esp32/vai999/distance');
+    client.subscribe('esp32/vai999/heart');
+});
+
+client.on('message', (topic, message) => {
+    let msg = message.toString();
+
+    if(topic === "esp32/vai999/temp") temp.innerText = msg;
+    if(topic === "esp32/vai999/humidity") hum.innerText = msg;
+    if(topic === "esp32/vai999/distance") dist.innerText = msg;
+    if(topic === "esp32/vai999/heart") heart.innerText = msg;
+});
+</script>
+
+</body>
+</html>
